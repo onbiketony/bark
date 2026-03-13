@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gestione Corrispettivi</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --primary:#1565C0;--primary-d:#0D47A1;--accent:#F57C00;
+  --success:#2E7D32;--danger:#C62828;--pos:#6A1B9A;
+  --bg:#F4F6F9;--card:#fff;--border:#E0E4EA;--text:#212529;--muted:#6C757D;
+  --shadow:0 2px 8px rgba(0,0,0,.10);--radius:10px;
+}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+header{background:var(--primary);color:#fff;padding:0 1.5rem;display:flex;align-items:center;gap:1rem;height:58px;box-shadow:0 2px 6px rgba(0,0,0,.25);position:sticky;top:0;z-index:100}
+header .brand{font-size:1.1rem;font-weight:700;flex:1}
+nav a{color:rgba(255,255,255,.85);text-decoration:none;padding:.4rem .75rem;border-radius:6px;font-size:.88rem;transition:background .2s;cursor:pointer}
+nav a:hover,nav a.active{background:rgba(255,255,255,.2);color:#fff}
+main{max-width:1100px;margin:0 auto;padding:1.5rem;width:100%}
+.page{display:none}.page.active{display:block}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:1.25rem 1.5rem;margin-bottom:1.25rem}
+.card-title{font-size:1rem;font-weight:600;color:var(--primary);margin-bottom:1rem;display:flex;align-items:center;gap:.5rem;justify-content:space-between}
+/* Totali */
+.totali-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:1rem;margin-bottom:1.25rem}
+.tot-box{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1rem 1.2rem;box-shadow:var(--shadow);text-align:center}
+.tot-box .lbl{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.tot-box .val{font-size:1.5rem;font-weight:700;margin-top:.2rem}
+.tot-totale .val{color:var(--primary)}.tot-contanti .val{color:var(--success)}.tot-pos .val{color:var(--pos)}.tot-iva .val{color:var(--accent)}
+/* Form */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.fg{display:flex;flex-direction:column;gap:.3rem}
+.fg label{font-size:.79rem;font-weight:600;color:var(--muted)}
+.fg input,.fg select,.fg textarea{border:1px solid var(--border);border-radius:6px;padding:.52rem .72rem;font-size:.93rem;width:100%;transition:border-color .2s,box-shadow .2s;background:#fff}
+.fg input:focus,.fg select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(21,101,192,.15)}
+.fg.full{grid-column:1/-1}
+.radio-row{display:flex;gap:.75rem;flex-wrap:wrap;margin-top:.3rem}
+.radio-row label{display:flex;align-items:center;gap:.35rem;font-weight:600;font-size:.88rem;cursor:pointer;padding:.35rem .85rem;border:2px solid var(--border);border-radius:20px;transition:all .2s}
+.radio-row input[type=radio]{display:none}
+.r-cash:has(input:checked){border-color:var(--success);background:#E8F5E9}
+.r-pos:has(input:checked){border-color:var(--pos);background:#EDE7F6}
+.r-misto:has(input:checked){border-color:var(--accent);background:#FFF3E0}
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:.4rem;padding:.52rem 1.1rem;border:none;border-radius:6px;font-size:.88rem;font-weight:600;cursor:pointer;transition:filter .2s,transform .1s}
+.btn:active{transform:scale(.97)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-primary{background:var(--primary);color:#fff}.btn-primary:not(:disabled):hover{filter:brightness(1.1)}
+.btn-success{background:var(--success);color:#fff}.btn-success:not(:disabled):hover{filter:brightness(1.1)}
+.btn-danger{background:var(--danger);color:#fff}.btn-danger:not(:disabled):hover{filter:brightness(1.1)}
+.btn-outline{background:transparent;border:2px solid var(--primary);color:var(--primary)}.btn-outline:not(:disabled):hover{background:var(--primary);color:#fff}
+.btn-sm{padding:.28rem .65rem;font-size:.78rem}
+.btn-row{display:flex;gap:.75rem;margin-top:1rem;flex-wrap:wrap}
+/* Table */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.86rem}
+thead th{background:var(--primary);color:#fff;padding:.55rem .7rem;text-align:left;font-weight:600;white-space:nowrap}
+tbody tr:nth-child(even){background:#F8F9FB}
+tbody tr:hover{background:#EEF3FF}
+tbody td{padding:.5rem .7rem;border-bottom:1px solid var(--border);vertical-align:middle}
+.badge{display:inline-block;padding:.12rem .5rem;border-radius:12px;font-size:.72rem;font-weight:700;text-transform:uppercase}
+.badge-CONTANTI{background:#E8F5E9;color:var(--success)}
+.badge-POS{background:#EDE7F6;color:var(--pos)}
+.badge-MISTO{background:#FFF3E0;color:var(--accent)}
+/* Alert banner */
+.banner-chiusa{background:linear-gradient(135deg,#1B5E20,#2E7D32);color:#fff;border-radius:var(--radius);padding:1rem 1.5rem;display:flex;align-items:center;gap:1rem;margin-bottom:1.25rem;font-weight:600}
+/* Toast */
+#toast{position:fixed;bottom:1.5rem;right:1.5rem;background:#323232;color:#fff;padding:.75rem 1.3rem;border-radius:8px;font-size:.88rem;box-shadow:0 4px 16px rgba(0,0,0,.3);transform:translateY(100px);opacity:0;transition:all .3s;z-index:9999;max-width:320px}
+#toast.show{transform:translateY(0);opacity:1}
+#toast.ok{background:var(--success)}#toast.err{background:var(--danger)}
+/* Modal */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:500;opacity:0;pointer-events:none;transition:opacity .25s}
+.overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--card);border-radius:var(--radius);padding:1.5rem;width:min(640px,95vw);max-height:90vh;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,.3);transform:scale(.95);transition:transform .25s}
+.overlay.open .modal{transform:scale(1)}
+.modal-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.modal-hdr h2{font-size:1.05rem;color:var(--primary)}
+.modal-close{background:none;border:none;font-size:1.4rem;cursor:pointer;color:var(--muted);line-height:1}
+/* Storico row */
+.srow{display:flex;align-items:center;justify-content:space-between;padding:.7rem 1rem;border-bottom:1px solid var(--border);gap:1rem;flex-wrap:wrap}
+.srow:last-child{border-bottom:none}
+.srow .sdata{font-weight:700;color:var(--primary);min-width:95px}
+.srow .samts{display:flex;gap:1.2rem;flex-wrap:wrap;font-size:.85rem}
+.srow .samts span{color:var(--muted)}.srow .samts strong{color:var(--text)}
+/* Print */
+@media print{header,nav,.btn,.no-print{display:none!important}body{background:#fff}.card{box-shadow:none;border:1px solid #ccc}}
+@media(max-width:600px){.form-grid{grid-template-columns:1fr}.totali-grid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">🏪 Gestione Corrispettivi</div>
+  <nav>
+    <a onclick="showPage('cassa')" id="nav-cassa" class="active">🧾 Cassa</a>
+    <a onclick="showPage('storico')" id="nav-storico">📊 Storico</a>
+    <a onclick="showPage('impostazioni')" id="nav-impostazioni">⚙️ Impostazioni</a>
+  </nav>
+</header>
+
+<main>
+
+<!-- ========== CASSA ========== -->
+<div id="page-cassa" class="page active">
+  <div id="banner-area"></div>
+  <div class="totali-grid">
+    <div class="tot-box tot-totale"><div class="lbl">Totale giornata</div><div class="val" id="t-totale">€ 0,00</div></div>
+    <div class="tot-box tot-contanti"><div class="lbl">🪙 Contanti</div><div class="val" id="t-contanti">€ 0,00</div></div>
+    <div class="tot-box tot-pos"><div class="lbl">💳 POS</div><div class="val" id="t-pos">€ 0,00</div></div>
+    <div class="tot-box tot-iva"><div class="lbl">IVA a debito</div><div class="val" id="t-iva">€ 0,00</div></div>
+    <div class="tot-box" style="border-left:4px solid var(--accent)"><div class="lbl">Imponibile</div><div class="val" id="t-imponibile" style="color:var(--accent)">€ 0,00</div></div>
+    <div class="tot-box" style="border-left:4px solid var(--muted)"><div class="lbl">N° operazioni</div><div class="val" id="t-nop" style="color:var(--muted)">0</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">➕ Registra vendita</div>
+    <form id="form-vendita" autocomplete="off">
+      <div class="form-grid">
+        <div class="fg"><label>Importo (€) *</label><input type="number" name="importo" id="f-importo" step="0.01" min="0.01" placeholder="0,00" required></div>
+        <div class="fg"><label>Aliquota IVA</label>
+          <select name="iva_rate" id="f-iva">
+            <option value="22">22% — Ordinaria</option>
+            <option value="10">10% — Ridotta</option>
+            <option value="5">5% — Ridotta speciale</option>
+            <option value="4">4% — Super ridotta</option>
+            <option value="0">0% — Esente</option>
+          </select>
+        </div>
+        <div class="fg full"><label>Descrizione</label><input type="text" name="descrizione" id="f-desc" placeholder="Es. Vendita abbigliamento, Servizio..."></div>
+        <div class="fg full">
+          <label>Metodo di pagamento</label>
+          <div class="radio-row">
+            <label class="r-cash"><input type="radio" name="metodo" value="CONTANTI" checked> 🪙 Contanti</label>
+            <label class="r-pos"><input type="radio" name="metodo" value="POS"> 💳 POS</label>
+            <label class="r-misto"><input type="radio" name="metodo" value="MISTO"> 🔀 Misto</label>
+          </div>
+        </div>
+        <div class="fg full" id="misto-row" style="display:none">
+          <label>Quota pagata in contanti (€)</label>
+          <input type="number" name="importo_contanti" id="f-contanti" step="0.01" min="0" placeholder="0,00">
+          <small style="color:var(--muted)">Il resto sarà attribuito al POS automaticamente</small>
+        </div>
+        <div class="fg full"><label>Note</label><input type="text" name="note" id="f-note" placeholder="Riferimento, cliente..."></div>
+      </div>
+      <div class="btn-row">
+        <button type="submit" class="btn btn-primary" id="btn-registra">✅ Registra</button>
+        <button type="button" class="btn btn-outline" onclick="resetForm()">↺ Annulla</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <span>📋 Vendite di oggi</span>
+      <button class="btn btn-danger" id="btn-chiudi" onclick="chiudiGiornata()" disabled>🔒 Chiudi giornata</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>Ora</th><th>Descrizione</th><th>Importo</th><th>IVA%</th>
+          <th>Imponibile</th><th>Metodo</th><th>Contanti</th><th>POS</th><th>Note</th><th class="no-print"></th>
+        </tr></thead>
+        <tbody id="tbody-vendite"><tr><td colspan="10" style="text-align:center;color:var(--muted);padding:2rem">Nessuna vendita oggi</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ========== STORICO ========== -->
+<div id="page-storico" class="page">
+  <div class="card" style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;padding:1rem 1.5rem">
+    <span style="font-weight:700;color:var(--primary)">📊 Storico chiusure</span>
+    <div class="fg" style="flex:0 0 auto">
+      <label>Mese</label>
+      <input type="month" id="filtro-mese" onchange="renderStorico()" style="border:1px solid var(--border);border-radius:6px;padding:.42rem .72rem">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">📅 Chiusure giornaliere</div>
+    <div id="lista-chiusure"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">🗓 Riepilogo mensile</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Mese</th><th style="text-align:right">Giorni</th><th style="text-align:right">Totale</th><th style="text-align:right">Contanti</th><th style="text-align:right">POS</th><th style="text-align:right">Imponibile</th><th style="text-align:right">IVA</th></tr></thead>
+        <tbody id="tbody-mensile"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ========== IMPOSTAZIONI ========== -->
+<div id="page-impostazioni" class="page">
+  <div class="card" style="max-width:580px">
+    <div class="card-title">⚙️ Dati attività</div>
+    <form id="form-imp" onsubmit="salvaImpostazioni(event)">
+      <div class="form-grid" style="gap:.85rem">
+        <div class="fg full"><label>Ragione sociale</label><input type="text" id="imp-rs" placeholder="La Mia Attività"></div>
+        <div class="fg full"><label>Indirizzo</label><input type="text" id="imp-ind" placeholder="Via Roma 1, 00100 Roma"></div>
+        <div class="fg"><label>Partita IVA</label><input type="text" id="imp-piva" maxlength="11" placeholder="00000000000"></div>
+        <div class="fg"><label>Codice Fiscale</label><input type="text" id="imp-cf" maxlength="16" placeholder="Facoltativo"></div>
+      </div>
+      <div class="btn-row"><button type="submit" class="btn btn-primary">💾 Salva</button></div>
+    </form>
+  </div>
+  <div class="card" style="max-width:580px;border-left:4px solid var(--accent)">
+    <div class="card-title" style="justify-content:flex-start">ℹ️ Come funziona</div>
+    <ul style="padding-left:1.2rem;line-height:1.9;color:var(--muted);font-size:.88rem">
+      <li>Inserisci importo lordo (IVA inclusa), aliquota e metodo di pagamento</li>
+      <li>L'IVA viene calcolata per <strong>scorporo</strong> dal lordo</li>
+      <li>Per pagamenti misti inserisci la quota contanti, il resto va al POS</li>
+      <li>Al termine della giornata clicca <strong>Chiudi giornata</strong> (operazione irreversibile)</li>
+      <li>I dati sono salvati nel browser — non si perdono alla chiusura</li>
+      <li>Dallo Storico puoi visualizzare e stampare ogni prospetto</li>
+    </ul>
+  </div>
+</div>
+
+</main>
+
+<!-- Modal dettaglio chiusura -->
+<div class="overlay" id="overlay-det">
+  <div class="modal">
+    <div class="modal-hdr">
+      <h2>Dettaglio chiusura</h2>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* =====================================================
+   STORAGE
+   ===================================================== */
+const LS_VENDITE   = 'corr_vendite';
+const LS_CHIUSURE  = 'corr_chiusure';
+const LS_IMP       = 'corr_impostazioni';
+
+function loadVendite()  { return JSON.parse(localStorage.getItem(LS_VENDITE)  || '[]'); }
+function loadChiusure() { return JSON.parse(localStorage.getItem(LS_CHIUSURE) || '[]'); }
+function loadImp()      { return JSON.parse(localStorage.getItem(LS_IMP)      || '{"ragione_sociale":"La Mia Attività","indirizzo":"","partita_iva":"","codice_fiscale":""}'); }
+function saveVendite(d)  { localStorage.setItem(LS_VENDITE,  JSON.stringify(d)); }
+function saveChiusure(d) { localStorage.setItem(LS_CHIUSURE, JSON.stringify(d)); }
+function saveImp(d)      { localStorage.setItem(LS_IMP,      JSON.stringify(d)); }
+
+/* =====================================================
+   UTILS
+   ===================================================== */
+const fmt = new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'});
+const fmtN = n => fmt.format(n ?? 0);
+function today(){ return new Date().toISOString().slice(0,10); }
+function nowTime(){ return new Date().toTimeString().slice(0,8); }
+function fmtDate(d){ if(!d)return''; const[y,m,g]=d.split('-'); return`${g}/${m}/${y}`; }
+function scorporoIVA(lordo, aliq){ const imp = lordo/(1+aliq/100); return {imp:+imp.toFixed(4), iva:+(lordo-imp).toFixed(4)}; }
+
+function toast(msg, type=''){
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.className='show '+type;
+  clearTimeout(el._t); el._t=setTimeout(()=>el.className='',3000);
+}
+
+/* =====================================================
+   NAVIGAZIONE
+   ===================================================== */
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('nav a').forEach(a=>a.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.getElementById('nav-'+id).classList.add('active');
+  if(id==='storico') renderStorico();
+  if(id==='impostazioni') renderImpostazioni();
+}
+
+/* =====================================================
+   CASSA
+   ===================================================== */
+// Toggle campo contanti per MISTO
+document.querySelectorAll('input[name=metodo]').forEach(r=>{
+  r.addEventListener('change',()=>{
+    document.getElementById('misto-row').style.display = r.value==='MISTO'&&r.checked ? 'flex' : 'none';
+    if(r.value!=='MISTO') document.getElementById('f-contanti').value='';
+  });
+});
+
+function resetForm(){
+  document.getElementById('form-vendita').reset();
+  document.getElementById('misto-row').style.display='none';
+}
+
+function totaliGiorno(data){
+  const vv = loadVendite().filter(v=>v.data===data);
+  let tot=0,cash=0,pos=0,imp=0,iva=0;
+  vv.forEach(v=>{
+    tot+=v.importo; cash+=v.importo_contanti; pos+=v.importo_pos;
+    const s=scorporoIVA(v.importo, v.iva_rate);
+    imp+=s.imp; iva+=s.iva;
+  });
+  return{totale:+tot.toFixed(2),totale_contanti:+cash.toFixed(2),totale_pos:+pos.toFixed(2),totale_imponibile:+imp.toFixed(2),totale_iva:+iva.toFixed(2),n_operazioni:vv.length};
+}
+
+function isChiusa(data){
+  return loadChiusure().some(c=>c.data===data);
+}
+
+function renderCassa(){
+  const data = today();
+  const chiusa = isChiusa(data);
+  const t = totaliGiorno(data);
+
+  // Aggiorna totali
+  document.getElementById('t-totale').textContent     = fmtN(t.totale);
+  document.getElementById('t-contanti').textContent   = fmtN(t.totale_contanti);
+  document.getElementById('t-pos').textContent        = fmtN(t.totale_pos);
+  document.getElementById('t-iva').textContent        = fmtN(t.totale_iva);
+  document.getElementById('t-imponibile').textContent = fmtN(t.totale_imponibile);
+  document.getElementById('t-nop').textContent        = t.n_operazioni;
+
+  // Banner chiusura
+  const bannerArea = document.getElementById('banner-area');
+  if(chiusa){
+    const c = loadChiusure().find(c=>c.data===data);
+    bannerArea.innerHTML=`<div class="banner-chiusa"><span style="font-size:1.8rem">🔒</span><div>Giornata chiusa alle <strong>${c.chiuso_alle}</strong> — Totale: <strong>${fmtN(c.totale)}</strong></div></div>`;
+  } else {
+    bannerArea.innerHTML='';
+  }
+
+  // Disabilita form se chiusa
+  document.querySelectorAll('#form-vendita input,#form-vendita select,#form-vendita button').forEach(el=>el.disabled=chiusa);
+  document.getElementById('btn-chiudi').disabled = chiusa || t.n_operazioni===0;
+
+  // Tabella vendite
+  const vv = loadVendite().filter(v=>v.data===data).reverse();
+  const tbody = document.getElementById('tbody-vendite');
+  if(vv.length===0){
+    tbody.innerHTML='<tr><td colspan="10" style="text-align:center;color:var(--muted);padding:2rem">Nessuna vendita registrata oggi</td></tr>';
+    return;
+  }
+  tbody.innerHTML = vv.map(v=>{
+    const s = scorporoIVA(v.importo, v.iva_rate);
+    return`<tr>
+      <td>${v.ora}</td>
+      <td>${v.descrizione||'<span style="color:var(--muted)">—</span>'}</td>
+      <td style="text-align:right;font-weight:700">${fmtN(v.importo)}</td>
+      <td>${v.iva_rate}%</td>
+      <td style="text-align:right;color:var(--muted)">${fmtN(s.imp)}</td>
+      <td><span class="badge badge-${v.metodo}">${v.metodo}</span></td>
+      <td style="text-align:right">${v.importo_contanti>0?fmtN(v.importo_contanti):''}</td>
+      <td style="text-align:right">${v.importo_pos>0?fmtN(v.importo_pos):''}</td>
+      <td>${v.note||''}</td>
+      <td class="no-print">${!chiusa?`<button class="btn btn-danger btn-sm" onclick="eliminaVendita(${v.id})">✕</button>`:''}</td>
+    </tr>`;
+  }).join('');
+}
+
+// Registra vendita
+document.getElementById('form-vendita').addEventListener('submit', e=>{
+  e.preventDefault();
+  const importo = parseFloat(document.getElementById('f-importo').value);
+  if(isNaN(importo)||importo<=0){ toast('Inserire un importo valido','err'); return; }
+  const metodo = document.querySelector('input[name=metodo]:checked').value;
+  let cash=0, pos=0;
+  if(metodo==='CONTANTI'){ cash=importo; pos=0; }
+  else if(metodo==='POS'){ cash=0; pos=importo; }
+  else {
+    cash = parseFloat(document.getElementById('f-contanti').value||0);
+    if(cash>importo){ toast('Contanti non può superare il totale','err'); return; }
+    pos = +(importo-cash).toFixed(2);
+  }
+  const vendita = {
+    id: Date.now(),
+    data: today(),
+    ora: nowTime(),
+    descrizione: document.getElementById('f-desc').value.trim(),
+    importo,
+    iva_rate: parseFloat(document.getElementById('f-iva').value),
+    metodo,
+    importo_contanti: +cash.toFixed(2),
+    importo_pos: +pos.toFixed(2),
+    note: document.getElementById('f-note').value.trim(),
+  };
+  const vv = loadVendite();
+  vv.push(vendita);
+  saveVendite(vv);
+  toast('Vendita registrata ✓','ok');
+  resetForm();
+  renderCassa();
+});
+
+// Elimina vendita
+function eliminaVendita(id){
+  if(!confirm('Eliminare questa vendita?')) return;
+  saveVendite(loadVendite().filter(v=>v.id!==id));
+  toast('Vendita eliminata','ok');
+  renderCassa();
+}
+
+// Chiudi giornata
+function chiudiGiornata(){
+  if(!confirm('Eseguire la chiusura del giorno?\nQuesta operazione è IRREVERSIBILE.')) return;
+  const data = today();
+  const t = totaliGiorno(data);
+  if(t.n_operazioni===0){ toast('Nessuna vendita da chiudere','err'); return; }
+  const cc = loadChiusure();
+  cc.push({...t, data, chiuso_alle: nowTime(), note:''});
+  saveChiusure(cc);
+  toast('Chiusura completata ✓','ok');
+  renderCassa();
+}
+
+/* =====================================================
+   STORICO
+   ===================================================== */
+function renderStorico(){
+  const mese = document.getElementById('filtro-mese').value;
+  const cc = loadChiusure().filter(c=>c.data.startsWith(mese)).sort((a,b)=>b.data.localeCompare(a.data));
+  const lista = document.getElementById('lista-chiusure');
+  if(cc.length===0){
+    lista.innerHTML='<p style="padding:1rem;color:var(--muted)">Nessuna chiusura per il periodo selezionato.</p>';
+  } else {
+    lista.innerHTML = cc.map(c=>`
+      <div class="srow">
+        <div class="sdata">${fmtDate(c.data)}</div>
+        <div class="samts">
+          <span>Totale: <strong>${fmtN(c.totale)}</strong></span>
+          <span>🪙 <strong>${fmtN(c.totale_contanti)}</strong></span>
+          <span>💳 <strong>${fmtN(c.totale_pos)}</strong></span>
+          <span>IVA: <strong>${fmtN(c.totale_iva)}</strong></span>
+          <span style="font-size:.78rem;color:var(--muted)">${c.n_operazioni} op.</span>
+        </div>
+        <button class="btn btn-outline btn-sm no-print" onclick="apriDettaglio('${c.data}')">📄 Dettaglio</button>
+      </div>`).join('');
+  }
+
+  // Riepilogo mensile per anno del mese selezionato
+  const anno = mese.slice(0,4);
+  const tutteCC = loadChiusure().filter(c=>c.data.startsWith(anno));
+  const perMese = {};
+  tutteCC.forEach(c=>{
+    const m = c.data.slice(0,7);
+    if(!perMese[m]) perMese[m]={mese:m,giorni:0,totale:0,contanti:0,pos:0,imponibile:0,iva:0};
+    const pm = perMese[m];
+    pm.giorni++; pm.totale+=c.totale; pm.contanti+=c.totale_contanti;
+    pm.pos+=c.totale_pos; pm.imponibile+=c.totale_imponibile; pm.iva+=c.totale_iva;
+  });
+  const mesList = Object.values(perMese).sort((a,b)=>b.mese.localeCompare(a.mese));
+  const tbody = document.getElementById('tbody-mensile');
+  if(mesList.length===0){
+    tbody.innerHTML='<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:1.5rem">Nessun dato per l\'anno selezionato</td></tr>';
+  } else {
+    tbody.innerHTML = mesList.map(r=>{
+      const [y,m]=r.mese.split('-');
+      const nome = new Date(y,m-1).toLocaleString('it-IT',{month:'long',year:'numeric'});
+      return`<tr>
+        <td><strong>${nome}</strong></td>
+        <td style="text-align:right">${r.giorni}</td>
+        <td style="text-align:right;font-weight:700">${fmtN(r.totale)}</td>
+        <td style="text-align:right">${fmtN(r.contanti)}</td>
+        <td style="text-align:right">${fmtN(r.pos)}</td>
+        <td style="text-align:right">${fmtN(r.imponibile)}</td>
+        <td style="text-align:right">${fmtN(r.iva)}</td>
+      </tr>`;
+    }).join('');
+  }
+}
+
+function apriDettaglio(data){
+  const c = loadChiusure().find(c=>c.data===data);
+  if(!c){ toast('Dati non trovati','err'); return; }
+  const vv = loadVendite().filter(v=>v.data===data).sort((a,b)=>a.ora.localeCompare(b.ora));
+  const imp = loadImp();
+  const righe = vv.map(v=>{
+    const s=scorporoIVA(v.importo,v.iva_rate);
+    return`<tr>
+      <td>${v.ora}</td><td>${v.descrizione||'—'}</td>
+      <td style="text-align:right">${fmtN(v.importo)}</td>
+      <td>${v.iva_rate}%</td>
+      <td><span class="badge badge-${v.metodo}">${v.metodo}</span></td>
+      <td style="text-align:right">${v.importo_contanti>0?fmtN(v.importo_contanti):''}</td>
+      <td style="text-align:right">${v.importo_pos>0?fmtN(v.importo_pos):''}</td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('modal-body').innerHTML=`
+    <div style="text-align:center;margin-bottom:1rem;padding-bottom:1rem;border-bottom:2px solid var(--border)">
+      <div style="font-weight:700;font-size:1.05rem">${imp.ragione_sociale||'Attività'}</div>
+      ${imp.indirizzo?`<div style="color:var(--muted);font-size:.83rem">${imp.indirizzo}</div>`:''}
+      ${imp.partita_iva?`<div style="color:var(--muted);font-size:.83rem">P.IVA ${imp.partita_iva}</div>`:''}
+    </div>
+    <div style="text-align:center;font-weight:700;margin-bottom:1rem">PROSPETTO CORRISPETTIVI — ${fmtDate(data)}</div>
+    <div class="table-wrap" style="margin-bottom:1rem">
+      <table>
+        <thead><tr><th>Ora</th><th>Descrizione</th><th>Lordo</th><th>IVA%</th><th>Metodo</th><th>Contanti</th><th>POS</th></tr></thead>
+        <tbody>${righe}</tbody>
+      </table>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem;border-top:2px solid var(--border);padding-top:1rem">
+      <div>Operazioni: <strong>${c.n_operazioni}</strong></div>
+      <div>Chiusura: <strong>${c.chiuso_alle}</strong></div>
+      <div>Imponibile: <strong>${fmtN(c.totale_imponibile)}</strong></div>
+      <div>IVA: <strong>${fmtN(c.totale_iva)}</strong></div>
+      <div>🪙 Contanti: <strong>${fmtN(c.totale_contanti)}</strong></div>
+      <div>💳 POS: <strong>${fmtN(c.totale_pos)}</strong></div>
+    </div>
+    <div style="text-align:center;margin-top:1rem;padding:.75rem;background:var(--primary);color:#fff;border-radius:8px;font-size:1.25rem;font-weight:700">
+      TOTALE: ${fmtN(c.totale)}
+    </div>
+    <div style="margin-top:1rem;text-align:right">
+      <button class="btn btn-outline btn-sm no-print" onclick="window.print()">🖨 Stampa</button>
+    </div>`;
+  document.getElementById('overlay-det').classList.add('open');
+}
+
+function closeModal(){
+  document.getElementById('overlay-det').classList.remove('open');
+}
+document.getElementById('overlay-det').addEventListener('click',e=>{
+  if(e.target===document.getElementById('overlay-det')) closeModal();
+});
+
+/* =====================================================
+   IMPOSTAZIONI
+   ===================================================== */
+function renderImpostazioni(){
+  const imp = loadImp();
+  document.getElementById('imp-rs').value  = imp.ragione_sociale||'';
+  document.getElementById('imp-ind').value = imp.indirizzo||'';
+  document.getElementById('imp-piva').value= imp.partita_iva||'';
+  document.getElementById('imp-cf').value  = imp.codice_fiscale||'';
+}
+function salvaImpostazioni(e){
+  e.preventDefault();
+  saveImp({
+    ragione_sociale: document.getElementById('imp-rs').value.trim(),
+    indirizzo:       document.getElementById('imp-ind').value.trim(),
+    partita_iva:     document.getElementById('imp-piva').value.trim(),
+    codice_fiscale:  document.getElementById('imp-cf').value.trim(),
+  });
+  toast('Impostazioni salvate ✓','ok');
+}
+
+/* =====================================================
+   INIT
+   ===================================================== */
+document.getElementById('filtro-mese').value = new Date().toISOString().slice(0,7);
+renderCassa();
+</script>
+</body>
+</html>
