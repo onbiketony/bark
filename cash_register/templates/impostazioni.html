@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Impostazioni{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:600px">
+  <div class="card-title">⚙️ Dati attività</div>
+  <form id="form-impostazioni">
+    <div class="form-grid" style="gap:.85rem">
+
+      <div class="form-group full">
+        <label for="ragione_sociale">Ragione sociale / Nome attività</label>
+        <input type="text" id="ragione_sociale" name="ragione_sociale"
+               placeholder="Es. Boutique Moda di Rossi Mario">
+      </div>
+
+      <div class="form-group full">
+        <label for="indirizzo">Indirizzo</label>
+        <input type="text" id="indirizzo" name="indirizzo"
+               placeholder="Via Roma 1, 00100 Roma">
+      </div>
+
+      <div class="form-group">
+        <label for="partita_iva">Partita IVA</label>
+        <input type="text" id="partita_iva" name="partita_iva"
+               placeholder="00000000000" maxlength="11">
+      </div>
+
+      <div class="form-group">
+        <label for="codice_fiscale">Codice Fiscale</label>
+        <input type="text" id="codice_fiscale" name="codice_fiscale"
+               placeholder="Facoltativo" maxlength="16">
+      </div>
+
+      <div class="form-group">
+        <label for="iva_default">Aliquota IVA predefinita (%)</label>
+        <select id="iva_default" name="iva_default">
+          <option value="22">22%</option>
+          <option value="10">10%</option>
+          <option value="5">5%</option>
+          <option value="4">4%</option>
+          <option value="0">0%</option>
+        </select>
+      </div>
+
+    </div>
+
+    <div style="margin-top:1.25rem">
+      <button type="submit" class="btn btn-primary">💾 Salva impostazioni</button>
+    </div>
+  </form>
+</div>
+
+<div class="card" style="max-width:600px;border-left:4px solid var(--accent)">
+  <div class="card-title">ℹ️ Note sull'utilizzo</div>
+  <ul style="padding-left:1.25rem;line-height:1.8;color:var(--muted);font-size:.9rem">
+    <li>Registra ogni vendita con importo, aliquota IVA e metodo di pagamento.</li>
+    <li>Il calcolo dell'IVA è <strong>scorporo dal lordo</strong> (IVA inclusa nell'importo).</li>
+    <li>Per vendite con pagamento misto inserisci la quota contanti; il resto va al POS.</li>
+    <li>Al termine di ogni giornata esegui la <strong>chiusura</strong>: le vendite diventano immutabili.</li>
+    <li>Dallo <strong>Storico</strong> puoi visualizzare e stampare ogni prospetto giornaliero.</li>
+    <li>I dati sono salvati in un database locale (SQLite) nella cartella dell'applicazione.</li>
+  </ul>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>initImpostazioni();</script>
+{% endblock %}

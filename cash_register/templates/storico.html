@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Storico{% endblock %}
+
+{% block content %}
+<!-- Filtro mese -->
+<div class="card" style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap">
+  <div class="card-title" style="margin:0">📊 Storico chiusure</div>
+  <div class="form-group" style="flex:0 0 auto">
+    <label for="filtro-mese">Mese</label>
+    <input type="month" id="filtro-mese" style="border:1px solid var(--border);border-radius:6px;padding:.45rem .75rem">
+  </div>
+</div>
+
+<!-- Lista chiusure -->
+<div class="card">
+  <div class="card-title">📅 Chiusure giornaliere</div>
+  <div id="lista-chiusure">
+    <p style="color:var(--muted)">Caricamento...</p>
+  </div>
+</div>
+
+<!-- Riepilogo mensile -->
+<div class="card">
+  <div class="card-title">🗓 Riepilogo mensile</div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Mese</th>
+          <th style="text-align:right">Giorni</th>
+          <th style="text-align:right">Totale</th>
+          <th style="text-align:right">Contanti</th>
+          <th style="text-align:right">POS</th>
+          <th style="text-align:right">Imponibile</th>
+          <th style="text-align:right">IVA</th>
+        </tr>
+      </thead>
+      <tbody id="riepilogo-tbody">
+        <tr><td colspan="7" style="text-align:center;color:var(--muted);padding:1.5rem">Caricamento...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal dettaglio chiusura -->
+<div class="modal-overlay" id="modal-dettaglio">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Dettaglio chiusura</h2>
+      <button class="modal-close" id="modal-close">✕</button>
+    </div>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>initStorico();</script>
+{% endblock %}

@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block title %}Cassa{% endblock %}
+
+{% block content %}
+<!-- Totali giornalieri -->
+<div id="totali-section">
+  <div class="totali-grid">
+    <div class="tot-box totale">
+      <div class="label">Totale giornata</div>
+      <div class="value tot-totale">€ 0,00</div>
+    </div>
+    <div class="tot-box contanti">
+      <div class="label">🪙 Contanti</div>
+      <div class="value tot-contanti">€ 0,00</div>
+    </div>
+    <div class="tot-box pos">
+      <div class="label">💳 POS</div>
+      <div class="value tot-pos">€ 0,00</div>
+    </div>
+    <div class="tot-box iva">
+      <div class="label">IVA (a debito)</div>
+      <div class="value tot-iva">€ 0,00</div>
+    </div>
+    <div class="tot-box" style="border-left:4px solid var(--accent)">
+      <div class="label">Imponibile</div>
+      <div class="value tot-imponibile" style="color:var(--accent)">€ 0,00</div>
+    </div>
+    <div class="tot-box" style="border-left:4px solid var(--muted)">
+      <div class="label">N° operazioni</div>
+      <div class="value tot-nop" style="color:var(--muted)">0</div>
+    </div>
+  </div>
+</div>
+
+<!-- Form registrazione vendita -->
+<div class="card">
+  <div class="card-title">➕ Registra vendita</div>
+  <form id="form-vendita" autocomplete="off">
+    <div class="form-grid">
+
+      <div class="form-group">
+        <label for="importo">Importo (€) *</label>
+        <input type="number" id="importo" name="importo"
+               step="0.01" min="0.01" placeholder="0,00" required>
+      </div>
+
+      <div class="form-group">
+        <label for="iva_rate">Aliquota IVA</label>
+        <select id="iva_rate" name="iva_rate">
+          <option value="22" selected>22% — Ordinaria</option>
+          <option value="10">10% — Ridotta</option>
+          <option value="5">5% — Ridotta speciale</option>
+          <option value="4">4% — Super ridotta</option>
+          <option value="0">0% — Esente / Fuori campo</option>
+        </select>
+      </div>
+
+      <div class="form-group full">
+        <label for="descrizione">Descrizione</label>
+        <input type="text" id="descrizione" name="descrizione"
+               placeholder="Es. Vendita abbigliamento, Servizio...">
+      </div>
+
+      <div class="form-group metodo-group">
+        <label>Metodo di pagamento</label>
+        <div class="radio-row">
+          <label>
+            <input type="radio" name="metodo" value="CONTANTI" checked>
+            🪙 Contanti
+          </label>
+          <label class="pos">
+            <input type="radio" name="metodo" value="POS">
+            💳 POS
+          </label>
+          <label class="misto">
+            <input type="radio" name="metodo" value="MISTO">
+            🔀 Misto
+          </label>
+        </div>
+      </div>
+
+      <div id="contanti-row" class="form-group full" style="display:none">
+        <label for="importo_contanti">Quota pagata in contanti (€)</label>
+        <input type="number" id="importo_contanti" name="importo_contanti"
+               step="0.01" min="0" placeholder="0,00">
+        <small style="color:var(--muted)">Il resto verrà attribuito automaticamente al POS</small>
+      </div>
+
+      <div class="form-group full">
+        <label for="note">Note (facoltativo)</label>
+        <input type="text" id="note" name="note" placeholder="Riferimento, cliente, ecc.">
+      </div>
+
+    </div>
+
+    <div style="display:flex; gap:1rem; margin-top:1rem; flex-wrap:wrap">
+      <button type="submit" class="btn btn-primary">
+        ✅ Registra
+      </button>
+      <button type="reset" class="btn btn-outline">
+        ↺ Annulla
+      </button>
+    </div>
+  </form>
+</div>
+
+<!-- Vendite di oggi -->
+<div class="card">
+  <div class="card-title" style="justify-content:space-between">
+    <span>📋 Vendite di oggi</span>
+    <button id="btn-chiudi" class="btn btn-danger" disabled>
+      🔒 Chiudi giornata
+    </button>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Ora</th>
+          <th>Descrizione</th>
+          <th>Importo</th>
+          <th>IVA%</th>
+          <th>Imponibile</th>
+          <th>Metodo</th>
+          <th>Contanti</th>
+          <th>POS</th>
+          <th>Note</th>
+          <th class="no-print"></th>
+        </tr>
+      </thead>
+      <tbody id="vendite-tbody">
+        <tr><td colspan="10" style="text-align:center;color:var(--muted);padding:2rem">
+          Nessuna vendita registrata oggi
+        </td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>initCassa();</script>
+{% endblock %}

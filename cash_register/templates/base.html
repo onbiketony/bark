@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Corrispettivi{% endblock %} — Cassa</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<div class="app-shell">
+
+  <header>
+    <div class="brand">🏪 Gestione Corrispettivi</div>
+    <nav>
+      <a href="/" {% if active=='cassa' %}class="active"{% endif %}>🧾 Cassa</a>
+      <a href="/storico" {% if active=='storico' %}class="active"{% endif %}>📊 Storico</a>
+      <a href="/impostazioni" {% if active=='impostazioni' %}class="active"{% endif %}>⚙️ Impostazioni</a>
+    </nav>
+  </header>
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+</div>
+
+<div id="toast"></div>
+
+<script src="/static/js/app.js"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>
