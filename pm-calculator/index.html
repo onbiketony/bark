@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calcolatore Redditività – Property Management</title>
+  <style>
+    :root {
+      --pink: #e05c5c;
+      --pink-light: #fdeaea;
+      --pink-border: #d94f4f;
+      --blue: #2b4c8c;
+      --blue-light: #e8eef8;
+      --green: #2e7d52;
+      --green-light: #e8f5ee;
+      --gray: #f5f5f5;
+      --border: #ddd;
+      --text: #222;
+      --label: #555;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #f0f2f5;
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    header {
+      background: var(--blue);
+      color: white;
+      padding: 18px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+
+    header h1 { font-size: 20px; font-weight: 700; letter-spacing: 0.5px; }
+    header span {
+      background: var(--pink);
+      padding: 6px 18px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 28px auto;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .full-width { grid-column: 1 / -1; }
+
+    .card {
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 1px 6px rgba(0,0,0,0.08);
+      overflow: hidden;
+    }
+
+    .card-header {
+      background: var(--blue-light);
+      border-left: 4px solid var(--blue);
+      padding: 11px 18px;
+      font-weight: 700;
+      color: var(--blue);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .card-body { padding: 16px 18px; }
+
+    .hint {
+      font-size: 12px;
+      color: #888;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .hint-dot {
+      width: 12px; height: 12px;
+      background: var(--pink);
+      border-radius: 2px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 0;
+      border-bottom: 1px solid #f0f0f0;
+      gap: 12px;
+    }
+    .row:last-child { border-bottom: none; }
+
+    .row-label {
+      color: var(--label);
+      flex: 1;
+      min-width: 0;
+    }
+    .row-label.bold { font-weight: 700; color: var(--text); }
+
+    .row-value {
+      text-align: right;
+      font-weight: 600;
+      white-space: nowrap;
+      min-width: 110px;
+    }
+
+    /* Editable input fields (pink) */
+    .input-wrap {
+      display: flex;
+      align-items: center;
+      background: var(--pink);
+      border-radius: 5px;
+      padding: 0 8px;
+      min-width: 110px;
+    }
+    .input-wrap .currency {
+      color: white;
+      font-weight: 700;
+      margin-right: 4px;
+      font-size: 13px;
+    }
+    .input-wrap input {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: white;
+      font-weight: 700;
+      font-size: 14px;
+      text-align: right;
+      width: 80px;
+      padding: 5px 0;
+    }
+    .input-wrap input::placeholder { color: rgba(255,255,255,0.6); }
+
+    /* Calculated values */
+    .calc-val {
+      color: var(--blue);
+      min-width: 110px;
+      text-align: right;
+      font-weight: 600;
+    }
+    .calc-val.green { color: var(--green); }
+    .calc-val.red { color: var(--pink); }
+
+    /* Result sections */
+    .result-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 14px;
+      border-radius: 7px;
+      margin: 6px 0;
+      gap: 12px;
+    }
+    .result-row.highlight {
+      background: var(--blue-light);
+    }
+    .result-row.highlight-green {
+      background: var(--green-light);
+    }
+    .result-row.highlight-pink {
+      background: var(--pink-light);
+    }
+    .result-row .label { flex: 1; font-weight: 600; }
+    .result-row .val { font-weight: 700; font-size: 15px; white-space: nowrap; }
+    .result-row .val.blue { color: var(--blue); }
+    .result-row .val.green { color: var(--green); }
+    .result-row .val.red { color: var(--pink); }
+
+    /* KPI bar */
+    .kpi-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .kpi {
+      background: white;
+      border-radius: 10px;
+      padding: 18px 16px;
+      text-align: center;
+      box-shadow: 0 1px 6px rgba(0,0,0,0.08);
+    }
+    .kpi .kpi-val {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--blue);
+      margin-bottom: 4px;
+    }
+    .kpi .kpi-val.green { color: var(--green); }
+    .kpi .kpi-val.red { color: var(--pink); }
+    .kpi .kpi-label {
+      font-size: 11px;
+      color: #888;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    /* Separator */
+    .sep {
+      border: none;
+      border-top: 1px dashed #e0e0e0;
+      margin: 10px 0;
+    }
+
+    /* Waterfall chart */
+    .waterfall {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 4px 0;
+    }
+    .wf-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .wf-label {
+      width: 220px;
+      font-size: 13px;
+      color: var(--label);
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .wf-bar-wrap { flex: 1; position: relative; height: 22px; }
+    .wf-bar {
+      height: 22px;
+      border-radius: 4px;
+      position: absolute;
+      transition: width 0.4s ease;
+    }
+    .wf-bar.revenue { background: var(--blue); opacity: 0.85; left: 0; }
+    .wf-bar.cost { background: var(--pink); opacity: 0.85; }
+    .wf-bar.net { background: var(--green); opacity: 0.85; left: 0; }
+    .wf-amount {
+      width: 90px;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .wf-amount.blue { color: var(--blue); }
+    .wf-amount.red { color: var(--pink); }
+    .wf-amount.green { color: var(--green); }
+
+    @media (max-width: 800px) {
+      .container { grid-template-columns: 1fr; }
+      .kpi-bar { grid-template-columns: repeat(2, 1fr); }
+      .full-width { grid-column: 1; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>📊 Calcolatore Redditività – Property Management</h1>
+  <span>Anno Solare</span>
+</header>
+
+<div class="container">
+
+  <!-- KPI Summary -->
+  <div class="full-width kpi-bar" id="kpi-bar">
+    <div class="kpi">
+      <div class="kpi-val blue" id="kpi-gbv">–</div>
+      <div class="kpi-label">GBV Totale (IVA incl.)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-val" id="kpi-netto-pm">–</div>
+      <div class="kpi-label">Netto al Proprietario (lordo)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-val green" id="kpi-netto-tasse">–</div>
+      <div class="kpi-label">Netto dopo Tasse</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-val" id="kpi-roi">–</div>
+      <div class="kpi-label">% Netto su GBV</div>
+    </div>
+  </div>
+
+  <!-- LEFT: Gestione Appartamento -->
+  <div class="card">
+    <div class="card-header">🏠 Gestione Appartamento</div>
+    <div class="card-body">
+      <div class="hint"><span class="hint-dot"></span> Compila solo i campi evidenziati in rosso</div>
+
+      <div class="row">
+        <span class="row-label">Tasso medio riempimento annuo</span>
+        <div class="input-wrap">
+          <input type="number" id="occupancy" value="59" min="0" max="100" step="1" />
+          <span class="currency" style="margin-left:2px">%</span>
+        </div>
+      </div>
+      <div class="row">
+        <span class="row-label">ADR – tariffa media di vendita</span>
+        <div class="input-wrap">
+          <span class="currency">€</span>
+          <input type="number" id="adr" value="90" min="0" step="0.5" />
+        </div>
+      </div>
+      <div class="row">
+        <span class="row-label bold">GBV escluse pulizie (IVA inclusa)</span>
+        <span class="calc-val" id="gbv">€ –</span>
+      </div>
+
+      <hr class="sep" />
+
+      <div style="font-weight:700;color:var(--blue);margin:10px 0 6px;font-size:13px;">🧹 Gestione Pulizie</div>
+
+      <div class="row">
+        <span class="row-label">Prezzo pulizie apt (ospite paga, IVA inclusa)</span>
+        <div class="input-wrap">
+          <span class="currency">€</span>
+          <input type="number" id="cleaning_price" value="35" min="0" step="1" />
+        </div>
+      </div>
+      <div class="row">
+        <span class="row-label">Soggiorno medio apt (giorni)</span>
+        <div class="input-wrap">
+          <input type="number" id="avg_stay" value="4.5" min="1" step="0.5" />
+        </div>
+      </div>
+      <div class="row">
+        <span class="row-label">Numero pulizie (calcolato)</span>
+        <span class="calc-val" id="num_cleanings">–</span>
+      </div>
+      <div class="row">
+        <span class="row-label bold">Ricavi da pulizie (IVA inclusa)</span>
+        <span class="calc-val" id="cleaning_rev_gross">€ –</span>
+      </div>
+      <div class="row">
+        <span class="row-label">IVA su pulizie</span>
+        <span class="calc-val red" id="cleaning_vat">€ –</span>
+      </div>
+      <div class="row">
+        <span class="row-label bold">Ricavi da pulizie (netto IVA)</span>
+        <span class="calc-val" id="cleaning_rev_net">€ –</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: Parametri / Aliquote -->
+  <div class="card">
+    <div class="card-header">⚙️ Parametri & Aliquote</div>
+    <div class="card-body">
+      <div class="hint"><span class="hint-dot"></span> Campi modificabili in rosso</div>
+
+      <div class="row">
+        <span class="row-label">Cedolare Secca (se applicabile)</span>
+        <div class="input-wrap">
+          <input type="number" id="cedolare" value="21" min="0" max="100" step="1" />
+          <span class="currency" style="margin-left:2px">%</span>
+        </div>
+      </div>
+      <div class="row">
+        <span class="row-label">IVA Applicabile</span>
+        <div class="input-wrap">
+          <input type="number" id="iva" value="22" min="0" max="100" step="1" />
+          <span class="currency" style="margin-left:2px">%</span>
+        </div>
+      </div>
+      <div class="row">
+        <span class="row-label bold">Commissioni PM</span>
+        <div class="input-wrap">
+          <input type="number" id="pm_comm" value="25" min="0" max="100" step="1" />
+          <span class="currency" style="margin-left:2px">%</span>
+        </div>
+      </div>
+      <div class="row">
+        <span class="row-label">Commissioni OTA (Airbnb/Booking)</span>
+        <div class="input-wrap">
+          <input type="number" id="ota_comm" value="18" min="0" max="100" step="1" />
+          <span class="currency" style="margin-left:2px">%</span>
+        </div>
+      </div>
+      <div class="row">
+        <span class="row-label bold">% Prenotazioni Dirette</span>
+        <div class="input-wrap">
+          <input type="number" id="direct_pct" value="15" min="0" max="100" step="1" />
+          <span class="currency" style="margin-left:2px">%</span>
+        </div>
+      </div>
+      <div class="row">
+        <span class="row-label bold">Commissioni OTA sito PM</span>
+        <div class="input-wrap">
+          <input type="number" id="ota_pm_comm" value="12" min="0" max="100" step="1" />
+          <span class="currency" style="margin-left:2px">%</span>
+        </div>
+      </div>
+      <div class="row">
+        <span class="row-label bold">Costi di incasso</span>
+        <div class="input-wrap">
+          <input type="number" id="collection_cost" value="2" min="0" max="100" step="0.5" />
+          <span class="currency" style="margin-left:2px">%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Calcolo Commissioni OTA -->
+  <div class="card">
+    <div class="card-header">🔗 Calcolo Commissioni OTA</div>
+    <div class="card-body">
+      <div class="row">
+        <span class="row-label bold">Imponibile OTA (GBV incl. pulizie)</span>
+        <span class="calc-val" id="ota_base">€ –</span>
+      </div>
+      <div class="row">
+        <span class="row-label">Quota via OTA esterne (<span id="ota_pct_lbl">85</span>%)</span>
+        <span class="calc-val" id="ota_quota">€ –</span>
+      </div>
+      <div class="row">
+        <span class="row-label red bold">Commissioni OTA esterne</span>
+        <span class="calc-val red" id="ota_fees">€ –</span>
+      </div>
+      <hr class="sep" />
+      <div class="row">
+        <span class="row-label">Quota prenotazioni dirette (<span id="direct_pct_lbl">15</span>%)</span>
+        <span class="calc-val" id="direct_quota">€ –</span>
+      </div>
+      <div class="row">
+        <span class="row-label red bold">Commissioni OTA sito PM</span>
+        <span class="calc-val red" id="direct_fees">€ –</span>
+      </div>
+      <hr class="sep" />
+      <div class="result-row highlight-pink">
+        <span class="label">Totale costi canalizzazione</span>
+        <span class="val red" id="total_channel_fees">€ –</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Calcolo Commissioni PM -->
+  <div class="card">
+    <div class="card-header">🏢 Commissioni & Costi PM</div>
+    <div class="card-body">
+      <div class="row">
+        <span class="row-label">Base commissioni PM (GBV netto canali)</span>
+        <span class="calc-val" id="pm_base">€ –</span>
+      </div>
+      <div class="row">
+        <span class="row-label red bold">Commissioni PM (<span id="pm_pct_lbl">25</span>%)</span>
+        <span class="calc-val red" id="pm_fees">€ –</span>
+      </div>
+      <div class="row">
+        <span class="row-label red">Costi di incasso (<span id="collect_pct_lbl">2</span>%)</span>
+        <span class="calc-val red" id="collection_fees">€ –</span>
+      </div>
+      <hr class="sep" />
+      <div class="result-row highlight-pink">
+        <span class="label">Totale costi PM</span>
+        <span class="val red" id="total_pm_fees">€ –</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Conto Economico Riepilogativo -->
+  <div class="card full-width">
+    <div class="card-header">📋 Conto Economico Riepilogativo – Proprietario</div>
+    <div class="card-body">
+
+      <div class="result-row highlight">
+        <span class="label">+ GBV totale (apt + pulizie, IVA inclusa)</span>
+        <span class="val blue" id="res_gbv_total">€ –</span>
+      </div>
+      <div class="result-row highlight-pink">
+        <span class="label">– Totale costi canalizzazione (OTA + sito PM)</span>
+        <span class="val red" id="res_channel">€ –</span>
+      </div>
+      <div class="result-row highlight-pink">
+        <span class="label">– Commissioni PM</span>
+        <span class="val red" id="res_pm">€ –</span>
+      </div>
+      <div class="result-row highlight-pink">
+        <span class="label">– Costi di incasso</span>
+        <span class="val red" id="res_collect">€ –</span>
+      </div>
+      <div class="result-row highlight-pink">
+        <span class="label">– IVA su pulizie (versata al fisco)</span>
+        <span class="val red" id="res_cleaning_vat2">€ –</span>
+      </div>
+
+      <hr class="sep" />
+
+      <div class="result-row highlight">
+        <span class="label" style="font-size:15px">= NETTO AL PROPRIETARIO (lordo imposte)</span>
+        <span class="val blue" id="res_netto_lordo" style="font-size:17px">€ –</span>
+      </div>
+
+      <div class="result-row highlight-pink">
+        <span class="label">– Cedolare Secca / IRPEF (<span id="tax_pct_lbl">21</span>%)</span>
+        <span class="val red" id="res_tasse">€ –</span>
+      </div>
+
+      <hr class="sep" />
+
+      <div class="result-row highlight-green">
+        <span class="label" style="font-size:16px; color:var(--green)">= NETTO AL PROPRIETARIO (dopo tasse)</span>
+        <span class="val green" id="res_netto_netto" style="font-size:19px">€ –</span>
+      </div>
+
+      <hr class="sep" />
+
+      <!-- Waterfall chart -->
+      <div style="margin-top:14px;">
+        <div style="font-size:12px;color:#888;margin-bottom:10px;font-weight:600;">DISTRIBUZIONE RICAVI</div>
+        <div class="waterfall" id="waterfall"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const fmt = (v) => '€ ' + v.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const fmtPct = (v) => v.toFixed(1) + '%';
+  const el = (id) => document.getElementById(id);
+  const set = (id, val) => { const e = el(id); if (e) e.textContent = val; };
+
+  function getVal(id) {
+    const v = parseFloat(el(id).value);
+    return isNaN(v) ? 0 : v;
+  }
+
+  function calc() {
+    // Inputs
+    const occupancy    = getVal('occupancy') / 100;
+    const adr          = getVal('adr');
+    const cleaningPrice = getVal('cleaning_price');
+    const avgStay      = getVal('avg_stay') || 1;
+    const cedolare     = getVal('cedolare') / 100;
+    const iva          = getVal('iva') / 100;
+    const pmComm       = getVal('pm_comm') / 100;
+    const otaComm      = getVal('ota_comm') / 100;
+    const directPct    = getVal('direct_pct') / 100;
+    const otaPmComm    = getVal('ota_pm_comm') / 100;
+    const collectionCost = getVal('collection_cost') / 100;
+
+    // ── Gestione appartamento ──────────────────────────
+    const daysOccupied = 365 * occupancy;
+    const gbv = daysOccupied * adr;                          // GBV apt (IVA incl.)
+
+    // ── Pulizie ────────────────────────────────────────
+    const numCleanings = daysOccupied / avgStay;
+    const cleaningRevGross = numCleanings * cleaningPrice;    // IVA incl.
+    const cleaningVat = cleaningRevGross * iva / (1 + iva);
+    const cleaningRevNet = cleaningRevGross - cleaningVat;
+
+    // ── OTA commissions ────────────────────────────────
+    const otaBase = gbv + cleaningRevGross;                  // imponibile OTA
+    const otaQuota = otaBase * (1 - directPct);
+    const otaFees  = otaQuota * otaComm;
+    const directQuota = otaBase * directPct;
+    const directFees  = directQuota * otaPmComm;
+    const totalChannelFees = otaFees + directFees;
+
+    // ── PM commissions ─────────────────────────────────
+    const pmBase = otaBase - totalChannelFees;
+    const pmFees = pmBase * pmComm;
+    const collectionFees = otaBase * collectionCost;
+    const totalPmFees = pmFees + collectionFees;
+
+    // ── Conto economico proprietario ───────────────────
+    const nettoLordo = otaBase - totalChannelFees - pmFees - collectionFees - cleaningVat;
+    const tasse = nettoLordo > 0 ? nettoLordo * cedolare : 0;
+    const nettoNetto = nettoLordo - tasse;
+
+    // ── Percentuale netto su GBV ───────────────────────
+    const roiPct = otaBase > 0 ? (nettoNetto / otaBase * 100) : 0;
+
+    // ── Update DOM ─────────────────────────────────────
+    set('gbv', fmt(gbv));
+    set('num_cleanings', Math.round(numCleanings));
+    set('cleaning_rev_gross', fmt(cleaningRevGross));
+    set('cleaning_vat', fmt(cleaningVat));
+    set('cleaning_rev_net', fmt(cleaningRevNet));
+
+    el('ota_pct_lbl').textContent = Math.round((1 - directPct) * 100);
+    el('direct_pct_lbl').textContent = Math.round(directPct * 100);
+    el('pm_pct_lbl').textContent = Math.round(pmComm * 100);
+    el('collect_pct_lbl').textContent = getVal('collection_cost');
+    el('tax_pct_lbl').textContent = getVal('cedolare');
+
+    set('ota_base', fmt(otaBase));
+    set('ota_quota', fmt(otaQuota));
+    set('ota_fees', fmt(otaFees));
+    set('direct_quota', fmt(directQuota));
+    set('direct_fees', fmt(directFees));
+    set('total_channel_fees', fmt(totalChannelFees));
+
+    set('pm_base', fmt(pmBase));
+    set('pm_fees', fmt(pmFees));
+    set('collection_fees', fmt(collectionFees));
+    set('total_pm_fees', fmt(totalPmFees));
+
+    set('res_gbv_total', fmt(otaBase));
+    set('res_channel', fmt(totalChannelFees));
+    set('res_pm', fmt(pmFees));
+    set('res_collect', fmt(collectionFees));
+    set('res_cleaning_vat2', fmt(cleaningVat));
+    set('res_netto_lordo', fmt(nettoLordo));
+    set('res_tasse', fmt(tasse));
+    set('res_netto_netto', fmt(nettoNetto));
+
+    // KPI
+    set('kpi-gbv', fmt(otaBase));
+    const kpiNetto = el('kpi-netto-pm');
+    kpiNetto.textContent = fmt(nettoLordo);
+    kpiNetto.className = 'kpi-val ' + (nettoLordo >= 0 ? 'blue' : 'red');
+    const kpiNet = el('kpi-netto-tasse');
+    kpiNet.textContent = fmt(nettoNetto);
+    kpiNet.className = 'kpi-val ' + (nettoNetto >= 0 ? 'green' : 'red');
+    const kpiRoi = el('kpi-roi');
+    kpiRoi.textContent = fmtPct(roiPct);
+    kpiRoi.className = 'kpi-val ' + (roiPct >= 20 ? 'green' : roiPct >= 10 ? 'blue' : 'red');
+
+    // ── Waterfall chart ────────────────────────────────
+    renderWaterfall(otaBase, totalChannelFees, pmFees, collectionFees, cleaningVat, tasse, nettoNetto);
+  }
+
+  function renderWaterfall(gbvTotal, channelFees, pmFees, collectionFees, cleaningVat, tasse, nettoNetto) {
+    const maxVal = gbvTotal;
+    const wf = el('waterfall');
+    if (!wf) return;
+
+    const rows = [
+      { label: 'GBV Totale', val: gbvTotal, type: 'revenue' },
+      { label: 'Commissioni OTA/canali', val: -channelFees, type: 'cost' },
+      { label: 'Commissioni PM', val: -pmFees, type: 'cost' },
+      { label: 'Costi di incasso', val: -collectionFees, type: 'cost' },
+      { label: 'IVA pulizie', val: -cleaningVat, type: 'cost' },
+      { label: 'Tasse (Cedolare)', val: -tasse, type: 'cost' },
+      { label: 'NETTO proprietario', val: nettoNetto, type: 'net' },
+    ];
+
+    wf.innerHTML = '';
+    rows.forEach(r => {
+      const pct = Math.abs(r.val) / maxVal * 100;
+      const isNeg = r.val < 0;
+      const netPct = nettoNetto / maxVal * 100;
+
+      const row = document.createElement('div');
+      row.className = 'wf-row';
+
+      const lbl = document.createElement('div');
+      lbl.className = 'wf-label';
+      lbl.textContent = r.label;
+
+      const barWrap = document.createElement('div');
+      barWrap.className = 'wf-bar-wrap';
+
+      const bar = document.createElement('div');
+      bar.className = 'wf-bar ' + r.type;
+      bar.style.width = pct + '%';
+
+      if (r.type === 'cost') {
+        // Align cost bars to the right of the net portion
+        const offset = (nettoNetto / maxVal * 100);
+        bar.style.left = (offset > 0 ? offset : 0) + '%';
+      }
+
+      barWrap.appendChild(bar);
+
+      const amt = document.createElement('div');
+      amt.className = 'wf-amount ' + (r.type === 'revenue' ? 'blue' : r.type === 'cost' ? 'red' : 'green');
+      amt.textContent = (isNeg ? '– ' : '') + '€ ' + Math.abs(r.val).toLocaleString('it-IT', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+
+      row.appendChild(lbl);
+      row.appendChild(barWrap);
+      row.appendChild(amt);
+      wf.appendChild(row);
+    });
+  }
+
+  // Attach listeners
+  document.querySelectorAll('input[type=number]').forEach(inp => {
+    inp.addEventListener('input', calc);
+  });
+
+  // Initial calculation
+  calc();
+</script>
+
+</body>
+</html>
